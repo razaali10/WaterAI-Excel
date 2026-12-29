@@ -8,6 +8,12 @@ WaterAI runs EPANET 2.3.5 compiled to WebAssembly in an Excel task pane. EPyT pr
 
 **Release status** — The current build is unsigned. A separate clean Windows installation with licensed desktop Excel remains unverified. This preview contains no installer.
 
+## Opening a saved workbook after a restart
+
+The updated Windows installer registers a shortcut for the current account. At sign-in it runs `WaterAI.exe serve` on the loopback interface at port 41990. For the first session after installation, open WaterAI from Start. At later sign-ins, allow the host to start and then open the saved workbook directly. The shortcut does not launch Excel or open any models by itself.
+
+After a full Windows restart on the development PC, an unattended check opened Net1, Net3 and L-TOWN in Excel. All three restored their maps, selected links and results. [See the reboot test](VERIFICATION.md#full-windows-reboot) and [inspect the recorded results](reboot-evidence.json).
+
 ## When did the pump stop?
 
 In the Net1 example, pump 9 stopped 12 hours, 32 minutes and 34 seconds into the simulation. It restarted at 22 hours, 41 minutes and 30 seconds. At the last event before restart, junction 10 pressure was 108.90 psi. At restart it was 124.48 psi. Both switch events fell between hourly readings.

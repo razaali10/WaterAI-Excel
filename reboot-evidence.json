@@ -1,0 +1,101 @@
+{
+  "started": "2026-12-29T07:22:29.431904-07:00",
+  "status": "PASS",
+  "rehearsal": false,
+  "models": {
+    "Net1": {
+      "opened": "2026-12-29T07:22:40.041407-07:00",
+      "status": "PASS",
+      "pane": {
+        "tag": "a77e735",
+        "name": "Net1",
+        "events": 27,
+        "nodes": 11,
+        "links": 13,
+        "m": 1,
+        "j": 12,
+        "k": 26,
+        "end": "1892.243 GPM",
+        "prev": "1909.425 GPM",
+        "back": "1892.243 GPM",
+        "interaction": true
+      },
+      "worksheetFlows": [
+        1909.4246374184384,
+        1892.2432264836204
+      ],
+      "finished": "2026-12-29T07:22:42.676567-07:00",
+      "workbookSHA256": "916595AE59C3D29796FC3E896175BE4BAE861C2ABEC05BDCE37437AA6C3B8C6B",
+      "asset": "9",
+      "flowUnit": "GPM",
+      "durationSeconds": 86400,
+      "previousSeconds": 82800
+    },
+    "Net3": {
+      "opened": "2026-12-29T07:22:42.678562-07:00",
+      "status": "PASS",
+      "pane": {
+        "tag": "42c3f45",
+        "name": "Net3",
+        "events": 27,
+        "nodes": 97,
+        "links": 119,
+        "m": 1,
+        "j": 118,
+        "k": 26,
+        "end": "13087.224 GPM",
+        "prev": "13205.643 GPM",
+        "back": "13087.224 GPM",
+        "interaction": true
+      },
+      "worksheetFlows": [
+        13205.643487526328,
+        13087.223751551785
+      ],
+      "finished": "2026-12-29T07:22:44.146642-07:00",
+      "workbookSHA256": "68189981CE192DEF872DA2DA5CE1DDA67A109F0674982638F8CC6B31EB3BF492",
+      "asset": "335",
+      "flowUnit": "GPM",
+      "durationSeconds": 86400,
+      "previousSeconds": 82800
+    },
+    "L-TOWN": {
+      "opened": "2026-12-29T07:22:44.148638-07:00",
+      "status": "PASS",
+      "pane": {
+        "tag": "eeac7a3",
+        "name": "L-TOWN",
+        "events": 2031,
+        "nodes": 785,
+        "links": 909,
+        "m": 1,
+        "j": 908,
+        "k": 2030,
+        "end": "7.846 CMH",
+        "prev": "7.949 CMH",
+        "back": "7.846 CMH",
+        "interaction": true
+      },
+      "worksheetFlows": [
+        7.9489108083153335,
+        7.84593741625123
+      ],
+      "finished": "2026-12-29T07:23:06.894737-07:00",
+      "workbookSHA256": "4A1ACCCF59534237F95945CB77518649650FF0FF017626DC9982D75F31005E49",
+      "asset": "PRV-3",
+      "flowUnit": "CMH",
+      "durationSeconds": 604800,
+      "previousSeconds": 604500
+    }
+  },
+  "before": "2026-12-29T13:36:41.5000000Z",
+  "boot": "2026-12-29T14:20:56.5000000Z",
+  "host": {
+    "Id": 23772,
+    "Path": "%LOCALAPPDATA%/Programs/WaterAI-1.0/WaterAI.exe",
+    "Started": "2026-12-29T14:22:27.2598730Z"
+  },
+  "ready": "2026-12-29T07:22:38.052167-07:00",
+  "uiRestored": true,
+  "finished": "2026-12-29T07:23:07.323690-07:00"
+}
