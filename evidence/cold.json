@@ -1,0 +1,18 @@
+{
+  "processes": [
+    30068,
+    12140
+  ],
+  "signal": "QA: RESTORED 3eca9d2 1 908 2030",
+  "pipe": [
+    "p426",
+    "n461",
+    "n462",
+    49.4395,
+    10.0,
+    120.0,
+    0.0,
+    "Open"
+  ],
+  "source": "%WATERAI%\\Workbooks\\WaterAI-Scenarios\\7d6500b1b29a\\L-TOWN-1.0\\L-TOWN-check.xlsx"
+}

@@ -1,0 +1,89 @@
+{
+  "job": "e2b901e1bbe3",
+  "status": "PASS",
+  "results": [
+    {
+      "edits": [
+        {
+          "model": "L-TOWN",
+          "id": "p426",
+          "field": "diameter",
+          "value": 10,
+          "before": 200.0,
+          "unit": "mm"
+        },
+        {
+          "model": "L-TOWN",
+          "id": "p426",
+          "field": "roughness",
+          "value": 120,
+          "before": 140.0
+        }
+      ],
+      "model": "L-TOWN",
+      "demandMultiplier": 1.0,
+      "sourceHash": "0bfeaa806cd67a865014f0f7bb066dbde2b08664338f46ee57aa81043f2bad83",
+      "sha256": "3d13000f33be2d58edde020aef63471c68923a278ac5125b72650a3b0466a431",
+      "input": "%WATERAI%\\Workbooks\\WaterAI-Scenarios\\e2b901e1bbe3\\L-TOWN-1.0\\L-TOWN.inp",
+      "epyt": "2.3.5.2",
+      "pipeDiameterUnit": "mm",
+      "coordinateWarnings": 0,
+      "events": 2031,
+      "durationSeconds": 604800,
+      "nodes": 785,
+      "links": 909,
+      "excel": "16.0",
+      "run": "8698808",
+      "engine": 20305,
+      "mapInteractions": "PASS",
+      "Pressure": {
+        "count": 1594335,
+        "unit": "METERS",
+        "maxAbs": 5.987111919125709e-06,
+        "tolerance": 0.0001,
+        "outside": 0
+      },
+      "Flow": {
+        "count": 1846179,
+        "unit": "CMH",
+        "maxAbs": 0.00021393503742337246,
+        "tolerance": 0.001,
+        "outside": 0
+      },
+      "PRV-3": {
+        "min": 4.24455674402627,
+        "max": 10.778778431965694,
+        "value": 7.845937415973343
+      },
+      "inputs": {
+        "tables": 29,
+        "worksheetCommit": true,
+        "workbookHash": "e1d9faf033ba994a710c510c1df4e9dabcbdc72bee5040552cf23dc9bb310798"
+      },
+      "headers": "PASS",
+      "reopen": "QA: RESTORED 8698808 1 908 2030",
+      "workbook": "%WATERAI%\\Workbooks\\WaterAI-Scenarios\\e2b901e1bbe3\\L-TOWN-1.0\\L-TOWN-check.xlsx",
+      "status": "PASS"
+    }
+  ],
+  "current": "L-TOWN",
+  "independentRows": {
+    "Junctions": 782,
+    "Reservoirs": 2,
+    "Tanks": 1,
+    "Pipes": 905,
+    "Pumps": 1,
+    "Valves": 3,
+    "Curves": 3,
+    "Demands": 2346,
+    "Patterns": 4033,
+    "Coordinates": 785,
+    "Controls": 2,
+    "Vertices": 0,
+    "Status": 0,
+    "Emitters": 0,
+    "Quality": 0,
+    "Sources": 0,
+    "Mixing": 0
+  }
+}

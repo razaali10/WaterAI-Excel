@@ -1,0 +1,42 @@
+import fs from 'node:fs'
+import path from 'node:path'
+import {execFileSync} from 'node:child_process'
+import {pathToFileURL} from 'node:url'
+import assert from 'node:assert/strict'
+const utf=new TextEncoder()
+const {solve}=await import(pathToFileURL(path.join(process.env.LOCALAPPDATA,'Programs/WaterAI-1.0/solver.mjs')))
+const wasm=fs.readFileSync(path.join(process.env.LOCALAPPDATA,'Programs/WaterAI-1.0/engine/EpanetEngine.wasm'))
+const log=[]
+for(const job of process.argv.slice(2)){
+ const dir=fs.readFileSync('last-'+job,'utf8').trim(),report=JSON.parse(fs.readFileSync(path.join(dir,'status.json')))
+ assert.equal(report.status,'PASS')
+ for(const r of report.results){
+ const {m,actual}=JSON.parse(execFileSync('py',['-3.12','read14.py',r.workbook],{maxBuffer:32e6}))
+ const original=fs.readFileSync(r.input),mdl=parseModel(m.text,m.name)
+ const totals={}
+ for(const [s,t] of Object.entries(mdl.tables)){
+ const [header,...rows]=actual[s]
+ assert.deepEqual(header,t.h);assert.equal(rows.length,t.rows.length,s)
+ rows.forEach((row,i)=>row.forEach((v,j)=>{
+ const orig=t.rows[i][j]
+ if(v!==orig&&!(s==='Run'&&(v==='Outdated'||v==='Verified source '+m.hash))&&!(typeof v==='number'&&typeof orig==='number'&&Math.abs(v-orig)<1e-13*Math.max(1,Math.abs(orig))))throw Error(JSON.stringify([s,i,j,v,orig]))
+ }))
+ totals[s]=rows.length
+ }
+ if(m.name==='L-TOWN'){
+ assert.deepEqual(['Junctions','Reservoirs','Tanks','Pipes','Pumps','Valves','Demands','Patterns','Controls'].map(k=>totals[k]),[782,2,1,905,1,3,2346,4033,2])
+ assert.deepEqual(actual.Pipes.find(x=>x[0]==='p426').slice(4,6),job==='edit'?[10,120]:[200,140])
+ }
+ const stem=m.name+(job==='edit'?'-intervention':'')
+ const bytes=Buffer.from(m.text)
+ assert(original.equals(bytes))
+ fs.writeFileSync(stem+'.inp',bytes)
+ fs.writeFileSync(stem+'-Inputs.xlsx',Buffer.from(await workbook14(m).arrayBuffer()))
+ const a=await solve(original,wasm),b=await solve(fs.readFileSync(stem+'.inp'),wasm)
+ assert.deepEqual(a.nodes,m.index[0]);assert.deepEqual(a.links,m.index[1]);assert.deepEqual(a.rows,b.rows)
+ const record={model:stem,inventory:totals,sourceIdentical:true,roundTripEvents:a.rows.length,maxPressure:0,maxFlow:0,history:m.history,run:r}
+ console.log(stem,a.rows.length,totals.Patterns,m.history.length)
+ log.push(record);fs.writeFileSync('results14.json',JSON.stringify(log,null,2))
+ }
+}
+

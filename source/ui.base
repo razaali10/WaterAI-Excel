@@ -1,0 +1,163 @@
+
+function objectFormats(bytes){
+ const kinds={JUNCTIONS:'Junction',RESERVOIRS:'Reservoir',TANKS:'Tank',PIPES:'Pipe',PUMPS:'Pump',VALVES:'Valve'};
+ const labels=[null,new Map(),new Map()];
+ let section='';
+ for(const line of new TextDecoder().decode(bytes).split(/\r?\n/)){
+  const token=line.split(';')[0].trim().split(/\s+/)[0];
+  if(token.startsWith('[')){section=token.slice(1,-1).toUpperCase();continue}
+  const kind=kinds[section];
+  if(token&&kind)labels[['Pipe','Pump','Valve'].includes(kind)?2:1].set(token.toUpperCase(),kind);
+ }
+ return labels;
+}
+import {explore} from './map.mjs';
+function checkUI(r){
+ const ev=$('event'),asset=$('asset');
+ function check(m,j,k){
+  if(asset.selectedIndex!==j||+$('event').value!==k||$('metric').selectedIndex!==m)throw Error('Selection mismatch');
+  let v=r.rows[k][m+1][j],expected=Math.abs(v)<.001&&v!==0?v.toExponential(2):v.toFixed(3);
+  if(!$('value').textContent.startsWith(expected+' ')||!$('trend').querySelector('polyline'))throw Error('Trend mismatch');
+ }
+ check(0,0,0);if(r.rows.length>1){$('next').click();check(0,0,1);}
+ ev.value=ev.max;ev.dispatchEvent(new Event('input'));
+ for(let [m,kind] of [[1,'link'],[0,'node']]){
+  let a=$('map').querySelectorAll('[data-'+kind+']');
+  if(a.length!==(m?r.links:r.nodes).length)throw Error('Incomplete map '+kind+' '+a.length);
+  a[a.length-1].dispatchEvent(new MouseEvent('click',{bubbles:true}));check(m,a.length-1,r.rows.length-1);
+ }
+ $('metric').selectedIndex=1;$('metric').dispatchEvent(new Event('change'));check(1,0,r.rows.length-1);
+ $('metric').selectedIndex=0;$('metric').dispatchEvent(new Event('change'));ev.value=0;ev.dispatchEvent(new Event('input'));check(0,0,0)
+}
+const $=id=>document.getElementById(id), show=s=>{
+ const detail=$('note14')
+ if(detail)detail.replaceChildren()
+ $('state').textContent=s
+};
+$('file').onchange=()=>$('model').value='My INP';
+async function run(name,qa=false,embedded=null){ $("analysis").hidden=true;
+ busy(true);
+ try{
+ const {solve}=await import('./solver.mjs');
+ show('Solving '+name);
+ const file=$('file').files[0], custom=name==='My INP';
+ if(custom&&!file)throw Error('Choose an INP file');
+ const src=embedded?new Response(embedded):custom?file:await fetch('/'+name+'.inp');
+ if(!custom&&!src.ok)throw Error('Choose your L-TOWN.inp with the file picker.');
+ if(custom&&file.size>12000000)throw Error("INP exceeds 12 MB");
+ const bytes=new Uint8Array(await src.arrayBuffer());
+ const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),v=>v.toString(16).padStart(2,'0')).join('');
+ const r=await solve(bytes),tag=crypto.randomUUID().slice(0,7);
+ const unit=['CFS','GPM','MGD','IMGD','AFD','LPS','LPM','MLD','CMH','CMD','CMS'][r.units];
+ const pressure=new TextDecoder().decode(bytes).match(/^\s*PRESSURE\s+(PSI|KPA|METERS|BAR|FEET)\b/im)?.[1]|| (r.units<5?'PSI':'METERS');
+ await Excel.run(async c=>{
+ const add=k=>c.workbook.worksheets.add(k+' '+tag);
+ const info=add('Run');
+ info.getRange('A1:B8').values=[['WaterAI WASM','Writing'],['Model',custom?"'"+file.name:name],['Engine',r.version],['Events',r.rows.length],['Seconds',r.duration],['SHA256',hash],['Pressure',pressure],['Flow',unit]];
+ info.getRange('A1:B8').format.autofitColumns();info.activate();await c.sync();
+ for(const [k,ids,i,u] of [['Pressure',r.nodes,1,pressure],['Flow',r.links,2,unit]]){
+ const sh=add(k),head=sh.getRangeByIndexes(0,0,1,ids.length+1);
+ head.numberFormat=[Array(ids.length+1).fill('@')];await c.sync();
+ head.values=[['Seconds | '+u,...ids.map(v=>/^[=+@-]/.test(v)?"'"+v:v)]];
+ head.format.fill.color='#164565';head.format.font.color='white';
+ const labels=objectFormats(bytes)[i];
+ const kinds=r.objectLabels[i-1] || ids.map(id=>labels.get(id.toUpperCase())||(i===1?'Node':'Link'));
+ head.numberFormat=[['0;-0;0;"Time (s) | '+u+'"',...kinds.map(t=>'0;-0;0;"'+t+' "@')]];
+ head.format.font.bold=true;head.format.rowHeight=28;
+ head.format.horizontalAlignment='Center';head.format.verticalAlignment='Center';
+ head.format.columnWidth=Math.max(88,Math.max(...ids.map((id,j)=>id.length+kinds[j].length+2))*7);
+ const times=sh.getRangeByIndexes(1,0,r.rows.length,1);
+ times.format.columnWidth=121;times.format.font.bold=true;times.format.fill.color='#E5F3F8';
+ sh.activate();sh.getRange('A1').select();await c.sync();
+ sh.freezePanes.freezeAt('A1');await c.sync();
+ info.activate();await c.sync();
+
+ const step=Math.min(80,Math.floor(80000/(ids.length+1)));for(let j=0;j<r.rows.length;j+=step){
+ show(k+' · '+j+' / '+r.rows.length);
+ const a=r.rows.slice(j,j+step).map(v=>[v[0],...v[i]]);
+ sh.getRangeByIndexes(j+1,0,a.length,ids.length+1).values=a;await c.sync()
+ }}
+ await storeRun(c,r,bytes,tag,pressure,unit,hash,custom?file.name:name);
+ const view=explore(r,bytes,tag,pressure,unit);
+if(qa)checkUI(r);
+info.getRange('A9:B12').values=[['Mapped nodes',view.count],['Mapped links',view.edges],['Interface checks',qa?'PASS':'Interactive'],['Duration (h)',r.duration/3600]];
+info.getRange('A1:B1').format.fill.color='#10324a';info.getRange('A1:B1').format.font.color='white';
+info.getRange('A1:B12').format.autofitColumns();
+if(qa){
+ const v=[1,r.links.length-1,r.rows.length-1];selectView(...v);
+ c.workbook.worksheets.getItem('Map '+tag).getRange('C1:E1').values=[v];c.workbook.settings.add('WaterAI.selected',tag)
+}
+info.getRange('B1').values=[['Complete']];await c.sync()
+ });
+ current=tag;await refresh();$('saved').value=tag;show(name+' complete · '+r.rows.length+' events · '+tag)
+ }catch(e){$('analysis').hidden=true;if(qa)await Excel.run(async c=>{const s=c.workbook.worksheets.getFirst();s.getRange('B1').values=[['QA: '+e.message]];await c.sync()});
+show('Failed: '+e.message+' '+JSON.stringify(e.debugInfo||{}));console.error(e)}
+ finally{busy(false)}
+}
+import {storeRun,pin,listRuns,restore} from './persist.mjs';
+let current='',testing=false;
+function busy(flag){
+ for(const id of ['run','saved','load','pin','model','file'])$(id).disabled=flag
+}
+async function refresh(){
+ const {runs,preferred}=await listRuns();
+ $('saved').replaceChildren(...runs.map(([tag,name])=>new Option(name+' · '+tag,tag)));
+ $('library').hidden=!runs.length;
+ if(runs.length)$('saved').value=runs.some(([tag])=>tag===preferred)?preferred:runs.at(-1)[0];
+ return runs.length
+}
+async function signal(text){
+ if(!testing)return;
+ await Excel.run(async c=>{c.workbook.worksheets.getFirst().getRange('B1').values=[['QA: '+text]];await c.sync()})
+}
+function selectView(m,j,k){
+ $('metric').selectedIndex=m;$('metric').dispatchEvent(new Event('change'));
+ $('asset').selectedIndex=j;$('event').value=k;$('event').dispatchEvent(new Event('input'))
+}
+async function load(){
+ const tag=$('saved').value;busy(true);$('analysis').hidden=true;
+ try{
+  const {r,bytes,pressure,unit,name,m,j,k}=await restore(tag,show);
+  explore(r,bytes,tag,pressure,unit);selectView(m,j,k);current=tag;
+  if(testing){
+   const v=r.rows[k][m+1][j];
+   if(m!==1||j!==r.links.length-1||k!==r.rows.length-1||!$('value').textContent.startsWith((Math.abs(v)<.001&&v!==0?v.toExponential(2):v.toFixed(3))+' '))throw Error('Saved selection lost');
+   selectView(0,0,0);checkUI(r);selectView(m,j,k);await signal('RESTORED '+tag+' '+m+' '+j+' '+k)
+  }
+  show('Restored '+name+' · '+tag+' · '+r.rows.length+' events')
+ }catch(e){$('analysis').hidden=true;show('Restore failed · '+e.message);await signal('FAILED '+e.message)}
+ finally{busy(false)}
+}
+$('load').onclick=load;
+$('pin').onclick=async()=>{busy(true);try{await pin(current);show('View pinned. Save the workbook to keep this selection.')}catch(e){show(e.message)}finally{busy(false)}};
+Office.onReady(async info=>{
+ try{
+  busy(true);
+  testing=(await fetch('/qa')).ok;
+  const marker=await Excel.run(async c=>{
+    const v=c.workbook.worksheets.getFirst().getRange('A1');v.load('values');await c.sync();return v.values[0][0]
+  });
+  if(marker==='WaterAI-MCP:restore') testing=true;
+  if(/^WaterAI-MCP:(Net1|Net3|L-TOWN|INP_[0-9a-f]{16})$/.test(marker)){
+    testing=true;
+    const raw=await Excel.run(async c=>{
+      const v=c.workbook.worksheets.getFirst().getRange('A2:A501');v.load('values');await c.sync();
+      return v.values.map(row=>row[0]).join('')
+    });
+    const bytes=Uint8Array.from(atob(raw),x=>x.charCodeAt(0));
+    if(!bytes.length||bytes.length>10000000)throw Error('Invalid scenario size');
+    await run(marker.split(':')[1],true,bytes);
+    return
+  }
+  if(!testing)$('model').options[2].remove();
+  $('run').onclick=()=>run($('model').value);
+  if(await refresh()){await load();return}
+  if(testing){
+   const n=await Excel.run(async c=>{let v=c.workbook.worksheets.getFirst().getRange('A1');v.load('values');await c.sync();return v.values[0][0]});
+   if(/^WaterAI-QA:(Net1|Net3|L-TOWN)$/.test(n)){await run(n.slice(11),true);return}
+  }
+  show('Ready · '+info.host)
+ }catch(e){show('Startup failed · '+e.message);await signal('FAILED '+e.message)}
+ finally{busy(false)}
+});
+

@@ -1,12 +1,20 @@
 # WaterAI for Excel
 
-**1.0 engineering preview · Windows desktop Excel**
+**1.4 engineering preview Â· Windows desktop Excel**
 
 Explore how pressure changes across a water distribution network over a day or a week. Select a junction to see its pressure history, switch to a pipe to inspect signed flow, or jump from the network map to the corresponding Excel cell.
 
 WaterAI runs EPANET 2.3.5 compiled to WebAssembly in an Excel task pane. EPyT provides a separate native reference for testing. The add-in runs without a local Python or Node.js installation.
 
-**Release status** — The current build is unsigned. A separate clean Windows installation with licensed desktop Excel remains unverified. This preview contains no installer.
+**Release status** â€” The current build is unsigned. A separate clean Windows installation with licensed desktop Excel remains unverified. This preview contains no installer.
+
+## Native Excel inputs and local AI
+
+Import a trusted INP, inspect native tables and review changes by object ID. WaterAI keeps the committed model separate from pending cells and saved hydraulic results. Optional AnythingLLM integration uses MCP to coordinate Excel. EPANET performs the calculations.
+
+[Worksheet and agent guide](GUIDE.md) · [1.4 acceptance results](ACCEPTANCE.md) · [Add-in](addin) · [MCP](mcp) · [Source modules](source)
+
+Version 1.4 describes the worksheet and MCP update. The Windows host and manifest retain the 1.0 identity. This source preview excludes the installer, compiled engines, workbook template and private machine configuration. It requires an existing developer environment. The MCP workflow additionally requires Node.js and local Python.
 
 ## Opening a saved workbook after a restart
 
@@ -34,7 +42,7 @@ The workbook retains network locations, IDs and results. Treat it as project dat
 |---|---:|---:|---:|---:|---:|
 | Net1 | 24 h | 11 / 13 | 27 | 0.00000742 psi | 0.00006070 US gpm |
 | Net3 | 24 h | 97 / 119 | 27 | 0.00000712 psi | 0.00049190 US gpm |
-| L-TOWN v1.2 | 168 h | 785 / 909 | 2,031 | 0.00000634 m | 0.00021394 m³/h |
+| L-TOWN v1.2 | 168 h | 785 / 909 | 2,031 | 0.00000634 m | 0.00021394 mÂ³/h |
 
 The table rounds absolute differences upward. The [machine-readable comparison](benchmarks.csv) gives full precision.
 

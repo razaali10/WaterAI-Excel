@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+const src='[JUNCTIONS]\r\n001 0 8 P_1 ;keep\r\nAb-C 1\r\n[PIPES]\r\np-01 001 Ab-C 100 80 130 0 Open ; original\r\nP_2 001 Ab-C 11 50 110 0 Open\r\n[PATTERNS]\r\nP_1 1 2 3\r\n[DEMANDS]\r\n001 2 P_1 ;Zone A\r\n[EXTRA]\r\nopaque\r\n[END]\r\n'
+const m=parseModel(src,'test'),a=Object.fromEntries(Object.entries(m.tables).map(([k,v])=>[k,structuredClone(v.rows)]))
+assert.equal(a.Junctions[0][0],'001')
+assert.equal(a.Junctions[0][4],'keep')
+a.Pipes.reverse();a.Patterns.reverse()
+assert.equal(changes(m,a).text,src)
+a.Pipes[1][4]=25
+assert.equal(changes(m,a).text,src.replace('100 80','100 25'))
+for(const [s,i,k,v] of [['Pipes',0,0,'p-01'],['Pipes',1,1,'0010'],['Pipes',0,4,-2],['Pipes',0,5,NaN],['Junctions',0,2,4],['Patterns',0,1,2]]){
+ const b=structuredClone(a);b[s][i][k]=v;assert.throws(()=>changes(m,b))
+}
+console.log('PASS: exact text IDs, comments, opaque sections, sorting, targeted edit and six rejection cases')

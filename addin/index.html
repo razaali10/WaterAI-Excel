@@ -1,0 +1,19 @@
+<!DOCTYPE html><html lang="en"><meta charset=utf-8><title>WaterAI 1.0</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f6f8;color:#123047;font:13px/1.4 "Segoe UI",sans-serif}header{background:#10324a;color:white;padding:14px 16px;font-size:20px;font-weight:650}small{font-size:11px;letter-spacing:.6px;color:#486579}header small{color:#97e6d7;float:right;margin-top:7px}main{padding:12px}section{padding:11px;margin-bottom:10px;background:white;border:1px solid #dce6ea;border-radius:9px}select,button,input{font:inherit;min-width:0;max-width:100%;border:1px solid #b9cdd6;padding:7px;border-radius:5px;background:white;color:inherit}button{cursor:pointer;font-weight:600}button:disabled{opacity:.5}#run{background:#006960;color:white;border:0;flex:1}select{flex:1}div.row{display:flex;align-items:center;gap:6px}#state{margin-top:7px;overflow-wrap:anywhere;color:#356075}input{width:100%;margin:6px 0;accent-color:#007e73}svg{width:100%;display:block;touch-action:manipulation}#map{background:#f5f9fb;margin:8px 0}#map *{cursor:pointer}#trend{cursor:crosshair}#legend{display:flex;align-items:center;gap:7px;font-size:11px}#legend i{height:6px;flex:1;border-radius:6px;background:linear-gradient(90deg,#2054ad,#00a589,#d88408)}strong{font-size:19px}#time{margin-left:auto;font-variant-numeric:tabular-nums}#stats{font-size:12px;color:#436174}#jump{width:100%;margin-top:9px}p{margin:5px 0}label{font-weight:600}
+</style>
+<header>WaterAI <small>1.0 &nbsp; / &nbsp; EPANET 2.3.5</small></header>
+<main><section><div class=row><select aria-label="Model" id=model><option>Net1</option><option>Net3</option><option>L-TOWN</option><option>My INP</option></select><button disabled id=run>Run model</button></div>
+<input type=file id=file accept=".inp" aria-label="Select INP"><div id=state role=status>Connecting to Excel…</div></section>
+<section id=library hidden><label for=saved>Saved runs</label><div class=row><select id=saved></select><button id=load>Restore</button></div></section><div id=analysis hidden><section>
+<div class=row><label for=metric>Network</label><select id=metric><option>Pressure</option><option>Flow</option></select></div>
+<svg id=map viewBox="0 0 360 236" aria-label="Network map"></svg>
+<div id=legend><span id=low></span><i></i><span id=high></span></div>
+<p id=coverage></p><div class=row><button id=prev aria-label="Previous event">‹</button><button id=next aria-label="Next event">›</button><b id=time></b></div>
+<input type=range id=event min=0 value=0 aria-label="Hydraulic event">
+<div class=row><label for=asset id=kind>Node</label><select id=asset></select></div>
+<strong id=value></strong>
+<svg id=trend viewBox="0 0 360 90" aria-label="History of selected asset"></svg>
+<div id=stats></div><button id=pin style="width:100%;margin-top:8px">Pin current view</button><button id=jump>Show in worksheet</button></section></div>
+<small>Use a trusted INP file. Results are saved as new sheets. Save your workbook to retain them. Maps restore automatically. Pin a view before saving to keep its event and asset.</small></main>
+<script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script><script type=module src="ui.mjs"></script></html>

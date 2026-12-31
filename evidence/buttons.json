@@ -1,0 +1,42 @@
+{
+  "history": [
+    {
+      "at": "2026-12-30T21:53:10.136Z",
+      "changes": [
+        {
+          "sheet": "Pipes",
+          "row": 2,
+          "id": "10",
+          "field": "Diameter",
+          "before": 18,
+          "value": 20
+        }
+      ],
+      "previous": "7dc5446f381d1c788ac144860da79e443bff2d80bacf7ed3cc5669a41f92beeb"
+    }
+  ],
+  "run": "421fa17",
+  "hash": "da6a47ff4c54e646411f6bdd576ba4be2134ce031387e3567178226dfbd55d65",
+  "events": 27,
+  "downloads": [
+    "%USERPROFILE%\\Downloads\\WaterAI-da6a47ff4c.inp",
+    "%USERPROFILE%\\Downloads\\WaterAI-da6a47ff4c.xlsx"
+  ],
+  "observed": [
+    "Validate first. Review proposed changes, then click Apply to authorize.",
+    "Apply or undo pending changes first",
+    "Review before applying Pipes 2 / 10 Diameter 18 to 22",
+    "Changes differ from authorized preview",
+    "Review before applying Pipes 2 / 10 Diameter 18 to 20",
+    "Committed. Earlier results are outdated. Run model to simulate."
+  ],
+  "Pressure": {
+    "maxAbs": 7.140952902773279e-06,
+    "count": 297
+  },
+  "Flow": {
+    "maxAbs": 6.09421772423957e-05,
+    "count": 351
+  },
+  "tables": 30
+}
